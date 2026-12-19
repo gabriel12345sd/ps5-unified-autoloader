@@ -49,7 +49,7 @@ static int find_autoload_config(char *out_buf, size_t out_size) {
     /* Check Title ID specific paths first if we have a title ID */
     if (g_entry_point_id[0] != '\0') {
         for (int i = 0; i < USB_COUNT; i++) {
-            snprintf(out_buf, out_size, "%s/ps5_autoloader_%s/autoload.txt", USB_BASES[i], g_entry_point_id);
+            snprintf(out_buf, out_size, "%s/ps5_linux_elf_%s/autoload.txt", USB_BASES[i], g_entry_point_id);
             if (stat(out_buf, &st) == 0) {
                 printf("[autoloader] Found config on USB%d: %s\n", i, out_buf);
                 fflush(stdout);
@@ -57,7 +57,7 @@ static int find_autoload_config(char *out_buf, size_t out_size) {
             }
         }
 
-        snprintf(out_buf, out_size, "%s/ps5_autoloader_%s/autoload.txt", DATA_BASE, g_entry_point_id);
+        snprintf(out_buf, out_size, "%s/ps5_linux_elf_%s/autoload.txt", DATA_BASE, g_entry_point_id);
         if (stat(out_buf, &st) == 0) {
             printf("[autoloader] Found config in /data: %s\n", out_buf);
             fflush(stdout);
@@ -109,8 +109,8 @@ static void run_autoload_sequence(const char *config_path) {
     } else {
         config_dir[0] = '\0';
     }
-
-    printf("[autoloader] Config dir: %s\n", config_dir);
+    
+    autoloader_notify("[autoloader] Config dir: %s\n", config_dir);
     fflush(stdout);
 
     FILE *f = fopen(config_path, "r");
@@ -146,7 +146,7 @@ static void run_autoload_sequence(const char *config_path) {
         if (line[0] == '\0')
             continue;
 
-        printf("[autoloader] Processing: %s\n", line);
+        autoloader_notify("[autoloader] Processing: %s\n", line);
         fflush(stdout);
 
         if (line[0] == '@') {
@@ -159,7 +159,7 @@ static void run_autoload_sequence(const char *config_path) {
             /* Sleep command: !<ms> */
             int ms = atoi(line + 1);
             if (ms > 0) {
-                printf("[autoloader] Sleeping %d ms\n", ms);
+                autoloader_notify("[autoloader] Sleeping %d ms\n", ms);
                 fflush(stdout);
                 usleep((useconds_t)ms * 1000);
             }
@@ -207,7 +207,7 @@ static void run_autoload_sequence(const char *config_path) {
  * main
  * ----------------------------------------------------------------------- */
 int main(void) {
-    printf("[autoloader] ps5-autoloader v" AUTOLOADER_VERSION " (" __DATE__ " " __TIME__ ") starting\n");
+    autoloader_notify("[autoloader] ps5-autoloader v" AUTOLOADER_VERSION " (" __DATE__ " " __TIME__ ") starting\n");
     fflush(stdout);
 
     /* Step 1: handle WebKit browser if running (navigate to Home) */
@@ -237,7 +237,7 @@ int main(void) {
         run_autoload_sequence(config_path);
     } else {
         /* Step 6b: no config — fall back to embedded pldmgr */
-        printf("[autoloader] No autoload config found. Starting Payload Manager...\n");
+        autoloader_notify("[autoloader] No autoload config found. Starting Payload Manager...\n");
         fflush(stdout);
         if (launch_elf_from_memory(pldmgr_elf, pldmgr_elf_len) != 0) {
             autoloader_notify("ERROR: failed to launch Payload Manager");
