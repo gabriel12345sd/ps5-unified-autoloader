@@ -10,7 +10,7 @@
 #define ELFLDR_PORT 9021
 
 /* Config file looked for inside each search base */
-#define AUTOLOAD_CONFIG_SUBPATH "ps5_autoloader/autoload.txt"
+#define AUTOLOAD_CONFIG_SUBPATH "ps5_linux_elf/autoload.txt"
 
 /* Fallback search base when no USB config is found */
 #define DATA_BASE "/data"
